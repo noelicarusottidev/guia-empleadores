@@ -14,6 +14,19 @@ const ORIGENES = [
   'https://noelicarusottidev.github.io',
 ];
 
+/* Dominios propios: se aceptan el dominio y cualquiera de sus subdominios, siempre con https. */
+const DOMINIOS = [
+  'noelicarusotti.page',
+];
+
+function origenPermitido(origin, extra) {
+  if (ORIGENES.includes(origin) || extra.includes(origin)) return true;
+  let u;
+  try { u = new URL(origin); } catch (e) { return false; }
+  if (u.protocol !== 'https:' || u.origin !== origin) return false;
+  return DOMINIOS.some((d) => u.hostname === d || u.hostname.endsWith('.' + d));
+}
+
 /* Modelos, en orden de preferencia. Si uno falla o no devuelve texto, se prueba el siguiente.
    - esfuerzo: cuánto razona antes de responder (medium alcanza y es más rápido que el valor por defecto).
    - soloSi: el intento se usa únicamente cuando el anterior terminó de esa manera. */
@@ -74,7 +87,7 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
     const extra = String(env.ORIGENES_EXTRA || '').split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean);
-    const permitido = ORIGENES.includes(origin) || extra.includes(origin);
+    const permitido = origenPermitido(origin, extra);
     const cors = {
       'Access-Control-Allow-Origin': permitido ? origin : ORIGENES[0],
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
