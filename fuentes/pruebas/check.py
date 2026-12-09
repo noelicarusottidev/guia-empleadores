@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     print('panels visible:', pg.evaluate('[...document.querySelectorAll(".pn")].filter(p=>!p.hidden).length'), 'of', pg.evaluate('document.querySelectorAll(".pn").length'))
     pg.screenshot(path=shots + 'p1_hero.png')
     # wide elements
-    wide = pg.evaluate('''() => [...document.querySelectorAll("body *")].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > document.documentElement.clientWidth + 1 && !e.closest(".secnav") && !e.closest(".tbl-wrap"); }).slice(0,8).map(e => e.tagName + "." + e.className + " " + Math.round(e.getBoundingClientRect().right))''')
+    wide = pg.evaluate('''() => [...document.querySelectorAll("body *")].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > document.documentElement.clientWidth + 1 && !e.closest(".secnav") && !e.closest(".asis-sug") && !e.closest(".tbl-wrap"); }).slice(0,8).map(e => e.tagName + "." + e.className + " " + Math.round(e.getBoundingClientRect().right))''')
     print('wide:', wide)
     # assistant
     for q in ['Quiero despedir a alguien', 'Mi empleada está embarazada', 'quiero despedir a mi empleada embarazada', 'se enfermo y falto', 'renuncia por mutuo acuerdo', 'cuanto vale el dolar']:

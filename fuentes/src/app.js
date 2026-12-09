@@ -168,6 +168,17 @@
     if (hero) new IntersectionObserver((es) => { if (es[0].isIntersecting) chips.forEach((c) => c.removeAttribute('aria-current')); }, { rootMargin: '-45% 0px -50% 0px' }).observe(hero);
   }
 
+  /* ---------- filas que se deslizan: sombreado en el borde cuando hay más para ver ---------- */
+  const marcarDesliza = (el) => {
+    el.classList.toggle('mas-izq', el.scrollLeft > 2);
+    el.classList.toggle('mas-der', el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  };
+  $$('.desliza').forEach((el) => {
+    el.addEventListener('scroll', () => marcarDesliza(el), { passive: true });
+    ['resize', 'load'].forEach((ev) => window.addEventListener(ev, () => marcarDesliza(el)));
+    marcarDesliza(el);
+  });
+
   /* ---------- asistente ---------- */
   const KB = [
     { k: ['cuesta', 'costo', 'cuanto sale', 'cuanto me sale', 'contribucion', 'aporte', 'cargas'], t: 'Cuánto cuesta un empleado', h: '#cargas', tab: 't-costo',
@@ -297,6 +308,41 @@
       const sec = tab && tab.classList.contains('tab') ? tab.closest('.sx') : null;
       return sec ? { t: tab.textContent.trim(), h: '#' + sec.id, tab: tema } : undefined;
     };
+    /* Respuesta de la IA en pantalla: párrafos, viñetas para los casos que enumera y cifras en negrita.
+       Se arma con nodos de texto (nunca innerHTML) para no interpretar nada de lo que escriba la IA. */
+    const RE_ITEM = /^\s*(?:[-•*–]|\d+[.)])\s+/;
+    const RE_DATO = /\$\s?\d[\d.]*(?:,\d+)?|\b\d+(?:[.,]\d+)?\s?(?:%|(?:días?|mes(?:es)?|años?|horas?|semanas?)(?:\s(?:hábiles|corridos))?)(?![\wáéíóúñ])/g;
+    const cifras = (txt, dest) => {
+      txt.split(/\*\*(.+?)\*\*/).forEach((parte, i) => {
+        if (i % 2) { const s = document.createElement('strong'); s.textContent = parte; dest.append(s); return; }
+        let ult = 0;
+        for (const m of parte.matchAll(RE_DATO)) {
+          if (m.index > ult) dest.append(parte.slice(ult, m.index));
+          const s = document.createElement('strong'); s.textContent = m[0]; dest.append(s);
+          ult = m.index + m[0].length;
+        }
+        if (ult < parte.length) dest.append(parte.slice(ult));
+      });
+    };
+    const formatear = (texto) => {
+      const caja = document.createElement('div'); caja.className = 'rt';
+      const parrafo = (t) => { const p = document.createElement('p'); cifras(t, p); caja.append(p); };
+      const lista = (ls) => {
+        const ul = document.createElement('ul');
+        ls.forEach((l) => { const li = document.createElement('li'); cifras(l.replace(RE_ITEM, ''), li); ul.append(li); });
+        caja.append(ul);
+      };
+      let tras = false; // el bloque anterior terminó en ":" y anuncia una enumeración
+      texto.split(/\n\s*\n/).forEach((bl) => {
+        const ls = bl.split('\n').map((l) => l.trim()).filter(Boolean);
+        if (!ls.length) return;
+        if (ls.length >= 2 && (tras || ls.every((l) => RE_ITEM.test(l)))) lista(ls);
+        else if (ls.length >= 3 && /:$/.test(ls[0])) { parrafo(ls[0]); lista(ls.slice(1)); }
+        else parrafo(ls.join('\n'));
+        tras = /:$/.test(ls[ls.length - 1]);
+      });
+      return caja;
+    };
     const responder = (box, e) => {
       box.textContent = '';
       if (!e) { box.textContent = 'No encontré esa duda en la guía. Probá con otras palabras o recorré las secciones. Si es un caso puntual, consultanos.'; return; }
@@ -345,8 +391,7 @@
             fallas = 0;
             recordar(q, texto);
             box.textContent = '';
-            p.textContent = texto;
-            box.append(p, document.createElement('br'));
+            box.append(formatear(texto));
             enlace(box, dest === undefined ? local : dest);
             const sm = document.createElement('small'); sm.textContent = 'Respuesta generada con inteligencia artificial a partir de esta guía. Para tu caso puntual, consultanos.';
             if (res.modelo) sm.title = res.modelo;

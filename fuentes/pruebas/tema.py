@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     for i, (resp, q) in enumerate(CASOS):
         st['i'] = i
         pg.fill('#asisQ', q); pg.click('#asisForm button'); pg.wait_for_timeout(350)
-        r = pg.evaluate('(() => { const m = [...document.querySelectorAll(".msg-a")].pop(); const a = m.querySelector("a"); return [m.querySelector("span").textContent, a ? a.textContent + " -> " + a.getAttribute("href") + " / " + a.dataset.tab : "(sin enlace)"]; })()')
+        r = pg.evaluate('(() => { const m = [...document.querySelectorAll(".msg-a")].pop(); const a = m.querySelector("a"); return [m.querySelector(".rt, span").textContent, a ? a.textContent + " -> " + a.getAttribute("href") + " / " + a.dataset.tab : "(sin enlace)"]; })()')
         print(i + 1, '|', r[0], '|', r[1])
     # el enlace abre la pestaña correcta
     pg.evaluate('document.querySelectorAll(".msg-a a")[0].click()'); pg.wait_for_timeout(300)

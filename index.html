@@ -35,13 +35,24 @@ button{font:inherit;cursor:pointer}
 .brand-mark{width:44px;height:44px;border-radius:10px;background:var(--pri);color:#fff;display:grid;place-items:center;font:700 22px/1 var(--fd)}
 .brand-name{display:block;font:700 20px/1.2 var(--fd)}
 .brand-sub{display:block;font-size:13px;color:var(--mut)}
-.secnav{position:sticky;top:0;z-index:20;background:rgba(10,16,32,.97);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.secnav{position:sticky;top:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .secnav-in{display:flex;gap:8px;overflow-x:auto;max-width:1120px;margin:0 auto;padding:8px 20px;scrollbar-width:none}
 .secnav-in::-webkit-scrollbar{display:none}
 .chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--txt);text-decoration:none;font-size:14.5px;font-weight:500;white-space:nowrap}
 .chip b{font:700 12.5px/1 var(--fd);color:var(--c,var(--sky))}
 .chip[aria-current="true"]{background:var(--pri);border-color:var(--pri);color:#fff}
 .chip[aria-current="true"] b{color:#fff}
+/* filas que se deslizan: sombreado en el borde cuando hay más para ver (las clases las pone app.js) */
+.desliza.mas-der{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+.desliza.mas-izq{-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px);mask-image:linear-gradient(90deg,transparent,#000 56px)}
+.desliza.mas-izq.mas-der{-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+/* en la compu: botones más compactos y centrados para que entren todas las secciones */
+@media (min-width:1000px){
+  .secnav-in{max-width:none;gap:6px}
+  .secnav-in>:first-child{margin-left:auto}
+  .secnav-in>:last-child{margin-right:auto}
+  .secnav .chip{min-height:40px;padding:0 11px;gap:5px;font-size:13.5px}
+}
 
 /* portada */
 .hero{padding:36px 0 48px}
@@ -66,6 +77,12 @@ button{font:inherit;cursor:pointer}
 .asis-sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .sug{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--txt);font-size:14.5px}
 .sug:hover{border-color:var(--sky)}
+/* en el celu: las preguntas de ejemplo en una sola fila que se desliza */
+@media (max-width:600px){
+  .asis-sug{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -20px 0;padding:0 20px}
+  .asis-sug::-webkit-scrollbar{display:none}
+  .sug{flex:none;white-space:nowrap}
+}
 .asis-log{display:grid;gap:10px;margin-top:4px}
 .asis-log:empty{display:none}
 .msg{max-width:92%;padding:12px 14px;border-radius:14px;font-size:15.5px;scroll-margin-top:88px}
@@ -74,6 +91,14 @@ button{font:inherit;cursor:pointer}
 .msg-a b{display:block;margin-bottom:4px}
 .msg-a a{display:inline-block;margin-top:8px;font-weight:600}
 .msg-a small{display:block;margin-top:8px;color:var(--mut)}
+/* respuestas de la IA: párrafos, viñetas y cifras en negrita */
+.rt p,.rt ul{margin:0}
+.rt p{white-space:pre-line}
+.rt ul{padding-left:20px}
+.msg-a .rt>*+*{margin-top:10px}
+.msg-a .rt li+li{margin-top:4px}
+.msg-a .rt li::marker{color:var(--sky)}
+.msg-a .rt strong{font-weight:700;color:#fff}
 
 /* índice y novedades */
 .blk{padding:0 0 56px;scroll-margin-top:72px}
@@ -87,6 +112,8 @@ button{font:inherit;cursor:pointer}
 .idx-card span{font-size:14.5px;color:var(--mut)}
 @media (max-width:600px){.idx{gap:10px}.idx-card{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:8px;row-gap:2px;padding:12px 16px}.idx-card b{grid-row:span 2;padding-top:5px}.idx-card strong{font-size:17.5px}}
 .ref{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+/* nueve tarjetas en cada grilla: de a tres por fila para que no quede ninguna sola */
+@media (min-width:700px){.idx,.ref{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ref a{display:block;padding:14px 16px;background:var(--deep);border:1px solid var(--line);border-radius:12px;color:var(--txt);text-decoration:none}
 .ref a:hover{border-color:var(--sky)}
 .ref b{display:block;margin-bottom:4px;font:600 16.5px/1.3 var(--fd)}
@@ -414,7 +441,7 @@ button{font:inherit;cursor:pointer}
 </header>
 
 <nav class="secnav" aria-label="Secciones de la guía">
-  <div class="secnav-in" id="secnav">
+  <div class="secnav-in desliza" id="secnav">
     <a class="chip" href="#novedades">Novedades</a>
     <a class="chip" href="#contratar" style="--c:#6CC4FF"><b>01</b>Contratar</a>
     <a class="chip" href="#sueldo" style="--c:#8FA8FF"><b>02</b>Sueldo</a>
@@ -448,7 +475,7 @@ button{font:inherit;cursor:pointer}
         <input id="asisQ" type="text" autocomplete="off" placeholder="Ej.: se enfermó mi empleado, ¿le pago igual?">
         <button class="bt" type="submit">Preguntar</button>
       </form>
-      <div class="asis-sug" id="asisSug">
+      <div class="asis-sug desliza" id="asisSug">
         <button type="button" class="sug">¿Cuánto me cuesta un empleado?</button>
         <button type="button" class="sug">Se enfermó mi empleado</button>
         <button type="button" class="sug">¿Cuándo pago el aguinaldo?</button>
@@ -2502,6 +2529,17 @@ const LIQ = (() => {
     if (hero) new IntersectionObserver((es) => { if (es[0].isIntersecting) chips.forEach((c) => c.removeAttribute('aria-current')); }, { rootMargin: '-45% 0px -50% 0px' }).observe(hero);
   }
 
+  /* ---------- filas que se deslizan: sombreado en el borde cuando hay más para ver ---------- */
+  const marcarDesliza = (el) => {
+    el.classList.toggle('mas-izq', el.scrollLeft > 2);
+    el.classList.toggle('mas-der', el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  };
+  $$('.desliza').forEach((el) => {
+    el.addEventListener('scroll', () => marcarDesliza(el), { passive: true });
+    ['resize', 'load'].forEach((ev) => window.addEventListener(ev, () => marcarDesliza(el)));
+    marcarDesliza(el);
+  });
+
   /* ---------- asistente ---------- */
   const KB = [
     { k: ['cuesta', 'costo', 'cuanto sale', 'cuanto me sale', 'contribucion', 'aporte', 'cargas'], t: 'Cuánto cuesta un empleado', h: '#cargas', tab: 't-costo',
@@ -2631,6 +2669,41 @@ const LIQ = (() => {
       const sec = tab && tab.classList.contains('tab') ? tab.closest('.sx') : null;
       return sec ? { t: tab.textContent.trim(), h: '#' + sec.id, tab: tema } : undefined;
     };
+    /* Respuesta de la IA en pantalla: párrafos, viñetas para los casos que enumera y cifras en negrita.
+       Se arma con nodos de texto (nunca innerHTML) para no interpretar nada de lo que escriba la IA. */
+    const RE_ITEM = /^\s*(?:[-•*–]|\d+[.)])\s+/;
+    const RE_DATO = /\$\s?\d[\d.]*(?:,\d+)?|\b\d+(?:[.,]\d+)?\s?(?:%|(?:días?|mes(?:es)?|años?|horas?|semanas?)(?:\s(?:hábiles|corridos))?)(?![\wáéíóúñ])/g;
+    const cifras = (txt, dest) => {
+      txt.split(/\*\*(.+?)\*\*/).forEach((parte, i) => {
+        if (i % 2) { const s = document.createElement('strong'); s.textContent = parte; dest.append(s); return; }
+        let ult = 0;
+        for (const m of parte.matchAll(RE_DATO)) {
+          if (m.index > ult) dest.append(parte.slice(ult, m.index));
+          const s = document.createElement('strong'); s.textContent = m[0]; dest.append(s);
+          ult = m.index + m[0].length;
+        }
+        if (ult < parte.length) dest.append(parte.slice(ult));
+      });
+    };
+    const formatear = (texto) => {
+      const caja = document.createElement('div'); caja.className = 'rt';
+      const parrafo = (t) => { const p = document.createElement('p'); cifras(t, p); caja.append(p); };
+      const lista = (ls) => {
+        const ul = document.createElement('ul');
+        ls.forEach((l) => { const li = document.createElement('li'); cifras(l.replace(RE_ITEM, ''), li); ul.append(li); });
+        caja.append(ul);
+      };
+      let tras = false; // el bloque anterior terminó en ":" y anuncia una enumeración
+      texto.split(/\n\s*\n/).forEach((bl) => {
+        const ls = bl.split('\n').map((l) => l.trim()).filter(Boolean);
+        if (!ls.length) return;
+        if (ls.length >= 2 && (tras || ls.every((l) => RE_ITEM.test(l)))) lista(ls);
+        else if (ls.length >= 3 && /:$/.test(ls[0])) { parrafo(ls[0]); lista(ls.slice(1)); }
+        else parrafo(ls.join('\n'));
+        tras = /:$/.test(ls[ls.length - 1]);
+      });
+      return caja;
+    };
     const responder = (box, e) => {
       box.textContent = '';
       if (!e) { box.textContent = 'No encontré esa duda en la guía. Probá con otras palabras o recorré las secciones. Si es un caso puntual, consultanos.'; return; }
@@ -2679,8 +2752,7 @@ const LIQ = (() => {
             fallas = 0;
             recordar(q, texto);
             box.textContent = '';
-            p.textContent = texto;
-            box.append(p, document.createElement('br'));
+            box.append(formatear(texto));
             enlace(box, dest === undefined ? local : dest);
             const sm = document.createElement('small'); sm.textContent = 'Respuesta generada con inteligencia artificial a partir de esta guía. Para tu caso puntual, consultanos.';
             if (res.modelo) sm.title = res.modelo;
