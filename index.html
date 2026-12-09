@@ -92,7 +92,8 @@ button{font:inherit;cursor:pointer}
   .asis-sug::-webkit-scrollbar{display:none}
   .sug{flex:none;white-space:nowrap}
 }
-.asis-log{display:grid;gap:10px;margin-top:4px}
+/* la conversación queda en un recuadro de altura fija y se desliza adentro */
+.asis-log{display:grid;gap:10px;margin-top:4px;max-height:min(56vh,480px);overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:var(--line3) transparent;scroll-margin-top:88px}
 .asis-log:empty{display:none}
 .msg{max-width:92%;padding:12px 14px;border-radius:14px;font-size:15.5px;scroll-margin-top:88px}
 .msg-q{justify-self:end;background:var(--pri);color:#fff}
@@ -2746,23 +2747,23 @@ const LIQ = (() => {
       const qb = burbuja('msg-q'); qb.textContent = q;
       const box = burbuja('msg-a');
       inp.placeholder = 'Escribí otra pregunta';
-      /* La página se mueve lo mínimo: solo si la pregunta o la respuesta quedan fuera de la pantalla.
+      /* La conversación vive en un recuadro de altura fija con su propio scroll: se mueve el recuadro, no la página.
+         La página solo se acomoda si el recuadro o el campo quedan fuera de la pantalla.
          Si la persona ya está escribiendo la pregunta siguiente, el campo se queda donde está. */
       const acomodar = () => {
-        const r = box.getBoundingClientRect(), tope = 88, alto = window.innerHeight;
-        if (r.top >= tope && r.bottom <= alto) return;
-        if (r.bottom - qb.getBoundingClientRect().top > alto - tope) qb.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        else box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        log.scrollTo({ top: qb.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop - 4, behavior: 'smooth' });
+        const tope = 88, alto = window.innerHeight;
+        if (form.getBoundingClientRect().bottom > alto) form.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        else if (log.getBoundingClientRect().top < tope) log.scrollIntoView({ block: 'start', behavior: 'smooth' });
       };
       const fin = (pintarRespuesta) => {
         const escribiendo = document.activeElement === inp && inp.value !== '';
         const y0 = inp.getBoundingClientRect().top;
         pintarRespuesta();
-        if (escribiendo) window.scrollBy(0, inp.getBoundingClientRect().top - y0);
+        if (escribiendo) { window.scrollBy(0, inp.getBoundingClientRect().top - y0); log.scrollTo({ top: qb.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop - 4, behavior: 'smooth' }); }
         else acomodar();
       };
-      // al enviar: si sigue con el cursor en el campo (compu), que el campo no se vaya de la pantalla
-      if (document.activeElement === inp) form.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); else acomodar();
+      acomodar();
       const local = buscar(q);
       let aviso = '';
       if (hayIA()) {

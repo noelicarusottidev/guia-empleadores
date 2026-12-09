@@ -72,7 +72,8 @@ button{font:inherit;cursor:pointer}
   .asis-sug::-webkit-scrollbar{display:none}
   .sug{flex:none;white-space:nowrap}
 }
-.asis-log{display:grid;gap:10px;margin-top:4px}
+/* la conversación queda en un recuadro de altura fija y se desliza adentro */
+.asis-log{display:grid;gap:10px;margin-top:4px;max-height:min(56vh,480px);overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:var(--line3) transparent;scroll-margin-top:88px}
 .asis-log:empty{display:none}
 .msg{max-width:92%;padding:12px 14px;border-radius:14px;font-size:15.5px;scroll-margin-top:88px}
 .msg-q{justify-self:end;background:var(--pri);color:#fff}
