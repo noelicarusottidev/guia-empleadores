@@ -2746,8 +2746,23 @@ const LIQ = (() => {
       const qb = burbuja('msg-q'); qb.textContent = q;
       const box = burbuja('msg-a');
       inp.placeholder = 'Escribí otra pregunta';
-      const ver = () => qb.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      ver();
+      /* La página se mueve lo mínimo: solo si la pregunta o la respuesta quedan fuera de la pantalla.
+         Si la persona ya está escribiendo la pregunta siguiente, el campo se queda donde está. */
+      const acomodar = () => {
+        const r = box.getBoundingClientRect(), tope = 88, alto = window.innerHeight;
+        if (r.top >= tope && r.bottom <= alto) return;
+        if (r.bottom - qb.getBoundingClientRect().top > alto - tope) qb.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        else box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      };
+      const fin = (pintarRespuesta) => {
+        const escribiendo = document.activeElement === inp && inp.value !== '';
+        const y0 = inp.getBoundingClientRect().top;
+        pintarRespuesta();
+        if (escribiendo) window.scrollBy(0, inp.getBoundingClientRect().top - y0);
+        else acomodar();
+      };
+      // al enviar: si sigue con el cursor en el campo (compu), que el campo no se vaya de la pantalla
+      if (document.activeElement === inp) form.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); else acomodar();
       const local = buscar(q);
       let aviso = '';
       if (hayIA()) {
@@ -2760,13 +2775,14 @@ const LIQ = (() => {
             const dest = porTema(res.tema); // null: sin enlace · undefined: la IA no indicó tema, se usa el de la búsqueda
             fallas = 0;
             recordar(q, texto);
-            box.textContent = '';
-            box.append(formatear(texto));
-            enlace(box, dest === undefined ? local : dest);
-            const sm = document.createElement('small'); sm.textContent = 'Respuesta generada con inteligencia artificial a partir de esta guía. Para tu caso puntual, consultanos.';
-            if (res.modelo) sm.title = res.modelo;
-            box.append(sm);
-            ver();
+            fin(() => {
+              box.textContent = '';
+              box.append(formatear(texto));
+              enlace(box, dest === undefined ? local : dest);
+              const sm = document.createElement('small'); sm.textContent = 'Respuesta generada con inteligencia artificial a partir de esta guía. Para tu caso puntual, consultanos.';
+              if (res.modelo) sm.title = res.modelo;
+              box.append(sm);
+            });
             return;
           }
         } catch (err) {
@@ -2777,9 +2793,10 @@ const LIQ = (() => {
           aviso = 'La inteligencia artificial no pudo responder en este momento' + (err && err.codigo ? ' (código ' + err.codigo + ')' : '') + '. Esta es la respuesta cargada en la guía.';
         }
       }
-      responder(box, local);
-      if (aviso) { const sm = document.createElement('small'); sm.textContent = aviso; box.append(sm); }
-      ver();
+      fin(() => {
+        responder(box, local);
+        if (aviso) { const sm = document.createElement('small'); sm.textContent = aviso; box.append(sm); }
+      });
     }
     form.addEventListener('submit', (e) => {
       e.preventDefault();
