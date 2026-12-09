@@ -87,7 +87,7 @@ button{font:inherit;cursor:pointer}
 .msg-a .rt>*+*{margin-top:10px}
 .msg-a .rt li+li{margin-top:4px}
 .msg-a .rt li::marker{color:var(--sky)}
-.msg-a .rt strong{font-weight:700;color:#fff}
+.msg-a .rt strong{font-weight:700;color:#fff;white-space:nowrap}
 
 /* índice y novedades */
 .blk{padding:0 0 56px;scroll-margin-top:72px}
