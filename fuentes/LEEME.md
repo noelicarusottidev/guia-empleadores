@@ -25,3 +25,7 @@ Esta carpeta tiene los archivos con los que se arma la página. Lo que se public
 - **Asistente:** las instrucciones están duplicadas en `src/app.js` (para la vista previa en Claude) y en el Worker. Si cambian, van en los dos.
 - **Texto que lee la IA:** sale de las ocho secciones de la página (`textoGuia()` en `app.js`). Las herramientas que calculan en pantalla (enfermedad, aguinaldo, embargo) le pasan la regla completa desde `NOTAS_IA`; si cambia la regla en la página, hay que actualizarla ahí también.
 - **Pie de página:** sin dirección, teléfono ni mail.
+
+## Imagen de vista previa (WhatsApp y redes)
+
+`vista-previa.png` (en la raíz, 1200 × 630) es la imagen que aparece al compartir el enlace. Se arma sacando una captura de `fuentes/vista-previa.html` a ese tamaño. Las etiquetas `og:` que la referencian están en `build.py` y apuntan a `https://haberes-estudio.pages.dev/`.
