@@ -438,7 +438,7 @@ button{font:inherit;cursor:pointer}
 
     <div class="asis" id="asistente">
       <div class="asis-top">
-        <h2 id="asisTitulo">Preguntale a nuestro asistente</h2>
+        <h2 id="asisTitulo">¿Tenés una duda? Preguntale a nuestro asistente.</h2>
         <span class="asis-badge" id="asisBadge" hidden>Con inteligencia artificial</span>
       </div>
       <p class="asis-sub" id="asisSub">Escribí tu duda con tus palabras y te contestamos con lo que dice la guía.</p>
@@ -2604,9 +2604,9 @@ const LIQ = (() => {
     const hayIA = () => Boolean(iaClaude || urlOk);
     const pintar = () => {
       const on = hayIA();
-      badge.hidden = !on;
-      titulo.textContent = on ? 'Preguntale a nuestra inteligencia artificial' : textos.t;
-      sub.textContent = on ? 'Escribí tu duda con tus palabras. Podés seguir preguntando sobre lo mismo.' : textos.s;
+      badge.hidden = true; // el título ya dice que es inteligencia artificial
+      titulo.textContent = on ? '¿Tenés una duda? Probá nuestra inteligencia artificial especializada.' : textos.t;
+      sub.textContent = on ? 'Escribí tu consulta con tus palabras.' : textos.s;
     };
     pintar();
     if (window.claude && typeof window.claude.use === 'function') {

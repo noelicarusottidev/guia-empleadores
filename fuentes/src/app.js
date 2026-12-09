@@ -270,9 +270,9 @@
     const hayIA = () => Boolean(iaClaude || urlOk);
     const pintar = () => {
       const on = hayIA();
-      badge.hidden = !on;
-      titulo.textContent = on ? 'Preguntale a nuestra inteligencia artificial' : textos.t;
-      sub.textContent = on ? 'Escribí tu duda con tus palabras. Podés seguir preguntando sobre lo mismo.' : textos.s;
+      badge.hidden = true; // el título ya dice que es inteligencia artificial
+      titulo.textContent = on ? '¿Tenés una duda? Probá nuestra inteligencia artificial especializada.' : textos.t;
+      sub.textContent = on ? 'Escribí tu consulta con tus palabras.' : textos.s;
     };
     pintar();
     if (window.claude && typeof window.claude.use === 'function') {
